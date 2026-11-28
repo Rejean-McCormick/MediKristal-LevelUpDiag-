@@ -1,7 +1,7 @@
 from __future__ import annotations
 import email.parser, hashlib, json, re, zipfile
 from pathlib import Path
-from ._mk_common import mkcfg, parse_pinned_requirements, read_json, sha256, target
+from ._mk_common import frontend_assets, mkcfg, parse_pinned_requirements, read_json, sha256, target
 
 
 def verify_delivery_manifest(root: Path, manifest: dict, expected_version: str) -> list[dict]:
@@ -12,6 +12,8 @@ def verify_delivery_manifest(root: Path, manifest: dict, expected_version: str) 
     """
     excluded_dirs = {'.git', '.levelupdiag', '.pytest_cache', '__pycache__',
                      '.venv', 'venv', 'dist', 'build', 'levelupdiag_zip_runs'}
+    if expected_version == "2.2.0":
+        excluded_dirs.add(".local")
     excluded_files = {'manifest.json', '.coverage', 'SMARTDUMP_INDEX.txt',
                       'Launch_MULTiSmartDump.lnk'}
     excluded_suffixes = {'.pyc', '.pyo', '.zip', '.whl'}
@@ -143,7 +145,7 @@ def run(cfg, report):
                 for name in ('openapi.json','domain.schema.json','traceability.json'):
                     member=f'medikristal/_assets/contracts/{name}'
                     if member not in names or z.read(member)!=(root/'contracts'/name).read_bytes(): wheel_errors.append(member)
-                for name in ('index.html','app.js','styles.css'):
+                for name in frontend_assets(expected):
                     member=f'medikristal/_assets/frontend/{name}'
                     if member not in names or z.read(member)!=(root/'frontend'/name).read_bytes(): wheel_errors.append(member)
         except Exception as exc: wheel_errors.append(f'{type(exc).__name__}: {exc}')

@@ -1,12 +1,11 @@
 from __future__ import annotations
 import sys
 from pathlib import Path
-from ._mk_common import copy_target_to_temp, read_json, run as run_cmd, sha256, target
+from ._mk_common import copy_target_to_temp, frontend_assets, mkcfg, read_json, run as run_cmd, sha256, target
 
 GENERATED=[
  'contracts/domain.schema.json','contracts/openapi.json','contracts/traceability.json',
  'backend/medikristal/_assets/contracts/domain.schema.json','backend/medikristal/_assets/contracts/openapi.json','backend/medikristal/_assets/contracts/traceability.json',
- 'backend/medikristal/_assets/frontend/index.html','backend/medikristal/_assets/frontend/app.js','backend/medikristal/_assets/frontend/styles.css',
  'sbom.cdx.json','validation-report.json','VALIDATION.md','manifest.json'
 ]
 
@@ -28,7 +27,9 @@ def run(cfg, report):
                    evidence=[{'step':n,'exit_code':r['exit_code'],'timed_out':r['timed_out'],'stdout_tail':r['stdout_tail'][-1200:],'stderr_tail':r['stderr_tail'][-1200:]} for n,r in steps])
         if not ok: return
         drift=[]
-        for rel in GENERATED:
+        generated = [*GENERATED, *(f"backend/medikristal/_assets/frontend/{name}"
+                                  for name in frontend_assets(mkcfg(cfg)))]
+        for rel in generated:
             a=root/rel; b=tmp/rel
             if not a.is_file() or not b.is_file(): drift.append({'path':rel,'reason':'missing'}); continue
             if a.read_bytes()!=b.read_bytes(): drift.append({'path':rel,'checked_in_sha256':sha256(a),'regenerated_sha256':sha256(b)})
@@ -37,6 +38,6 @@ def run(cfg, report):
                    'Checked-in generated artifacts exactly match a fresh local regeneration.' if not drift else 'One or more checked-in generated artifacts are stale relative to canonical generators.',
                    evidence={'drift':drift,'fresh_validation_counts':fresh},
                    recommendation='Regenerate the delivery evidence and manifest together, then rerun the release campaign.' if drift else None)
-        report.metrics.update({'generated_files_checked':len(GENERATED),'drifted_generated_files':len(drift),'fresh_documentary_pass':fresh.get('pass'),'fresh_documentary_fail':fresh.get('fail')})
+        report.metrics.update({'generated_files_checked':len(generated),'drifted_generated_files':len(drift),'fresh_documentary_pass':fresh.get('pass'),'fresh_documentary_fail':fresh.get('fail')})
     finally:
         holder.cleanup()

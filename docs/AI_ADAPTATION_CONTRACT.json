@@ -1,6 +1,6 @@
 {
   "schema": "levelupdiag.ai-adaptation-contract.v1",
-  "objective": "Maintain LevelUpDiag-MediKristal as a target-specific, non-clinical validation suite for MediKristal 0.2.0 and later explicitly profiled versions.",
+  "objective": "Maintain LevelUpDiag-MediKristal as an independent engineering suite with explicit target and contract versions.",
   "invariants": [
     "Prefer MediKristal canonical validators before duplicating their logic.",
     "Keep the target read-only by default; run mutating generators in a disposable copy.",
@@ -13,8 +13,25 @@
   ],
   "profile": {
     "target": "MediKristal",
-    "version": "0.2.0",
-    "campaigns": ["baseline", "software", "delivery", "release", "deep"],
-    "specific_levels": ["MK10", "MK20", "MK30", "MK40", "MK50", "MK60", "MK70", "MK80"]
+    "version": "2.2.0",
+    "campaigns": [
+      "baseline",
+      "software",
+      "delivery",
+      "release",
+      "deep"
+    ],
+    "specific_levels": [
+      "MK10",
+      "MK20",
+      "MK30",
+      "MK35",
+      "MK40",
+      "MK50",
+      "MK60",
+      "MK70",
+      "MK80"
+    ],
+    "expected_v1_contract_version": "0.2.0"
   }
 }

@@ -12,7 +12,7 @@ class MediKristalProfileTests(unittest.TestCase):
     def test_release_campaign_contains_all_specific_levels(self):
         manifest=load_manifest(ROOT)
         ids={x['id'] for x in resolve_selection(manifest,'release')}
-        for lid in ('MK10','MK20','MK30','MK40','MK50','MK60','MK70','MK80'):
+        for lid in ('MK10','MK20','MK30','MK35','MK40','MK50','MK60','MK70','MK80'):
             self.assertIn(lid,ids)
 
     def test_operation_map_ignores_non_operation_keys(self):

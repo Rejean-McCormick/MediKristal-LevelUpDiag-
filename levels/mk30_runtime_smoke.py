@@ -1,11 +1,11 @@
 from __future__ import annotations
 import json, tempfile, sys
 from pathlib import Path
-from ._mk_common import mkcfg, python_env, run as run_cmd, target, tool
+from ._mk_common import isolated_app_env, mkcfg, run as run_cmd, target, tool
 
 
 def assess_engineering_only_capabilities(capabilities: dict, required_states: dict) -> list[dict]:
-    """Independent no-clinical-claim gate for the synthetic 0.2.0 software profile."""
+    """Independent no-clinical-claim gate for engineering profile targets."""
     errors = []
     if not isinstance(capabilities, dict) or not capabilities:
         return [{'reason': 'missing_capability_evidence'}]
@@ -30,13 +30,8 @@ def assess_engineering_only_capabilities(capabilities: dict, required_states: di
 def run(cfg, report):
     root=target(cfg); expected=mkcfg(cfg)
     with tempfile.TemporaryDirectory(prefix='levelupdiag-mk-runtime-') as td:
-        db=Path(td)/'runtime.db'; blobs=Path(td)/'blobs'; blobs.mkdir()
-        env=python_env(root,{
-            'MEDIKRISTAL_DATABASE_URL':f'sqlite+pysqlite:///{db}',
-            'MEDIKRISTAL_ENV':'test','MEDIKRISTAL_ALLOW_TEST_TOKEN':'1','MEDIKRISTAL_AUTH_SECRET':'x'*64,
-            'MEDIKRISTAL_AUTO_CREATE_SCHEMA':'1','MEDIKRISTAL_CONTRACT_DIR':str(root/'contracts'),
-            'MEDIKRISTAL_FRONTEND_DIR':str(root/'frontend'),'MEDIKRISTAL_BLOB_DIR':str(blobs),
-        })
+        env = isolated_app_env(root, Path(td))
+        env["MEDIKRISTAL_AUTO_CREATE_SCHEMA"] = "1"
         result=run_cmd(root,[sys.executable,str(tool(cfg)/'probes/runtime_smoke.py'),str(root)],timeout=180,env=env)
     payload=None
     try:

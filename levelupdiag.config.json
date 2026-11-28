@@ -30,7 +30,8 @@
       "coverage",
       ".tox",
       ".mypy_cache",
-      ".pytest_cache"
+      ".pytest_cache",
+      ".local"
     ],
     "max_files": 20000,
     "max_file_bytes": 1048576,
@@ -81,6 +82,36 @@
       "timeout_seconds": 120,
       "mutates_target": false,
       "network": false
+    },
+    {
+      "id": "medikristal-episodes-js",
+      "name": "MediKristal episodes.js syntax",
+      "command": [
+        "node",
+        "--check",
+        "frontend/episodes.js"
+      ],
+      "cwd": ".",
+      "required": true,
+      "timeout_seconds": 120,
+      "mutates_target": false,
+      "network": false,
+      "unified_only": true
+    },
+    {
+      "id": "medikristal-intake-js",
+      "name": "MediKristal intake.js syntax",
+      "command": [
+        "node",
+        "--check",
+        "frontend/intake.js"
+      ],
+      "cwd": ".",
+      "required": true,
+      "timeout_seconds": 120,
+      "mutates_target": false,
+      "network": false,
+      "unified_only": true
     }
   ],
   "security": {
@@ -97,13 +128,13 @@
   },
   "medikristal": {
     "expected_project_name": "medikristal",
-    "expected_version": "0.2.0",
+    "expected_version": "2.2.0",
     "expected_operations": 80,
     "expected_schemas": 107,
     "expected_examples": 12,
     "expected_chapters": 33,
     "expected_requirements": 32,
-    "expected_tests": 73,
+    "expected_tests": 87,
     "minimum_global_coverage_percent": 90,
     "required_external_capability_states": {
       "provider_network": [
@@ -118,6 +149,8 @@
         "unavailable",
         "not_configured"
       ]
-    }
+    },
+    "expected_v1_contract_version": "0.2.0",
+    "require_unified_episode": true
   }
 }

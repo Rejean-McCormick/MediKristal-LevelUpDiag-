@@ -53,6 +53,30 @@ def python_env(root: Path, extra: dict | None = None) -> dict:
     return env
 
 
+def frontend_assets(expected: dict) -> tuple[str, ...]:
+    base = ("index.html", "app.js", "styles.css")
+    if not expected.get("require_unified_episode"):
+        return base
+    return (*base, "episode.html", "episodes.js", "episodes.css",
+            "intake.html", "intake.js", "intake-catalog.json")
+
+
+def isolated_app_env(root: Path, scratch: Path) -> dict:
+    blobs = scratch / "blobs"
+    blobs.mkdir(exist_ok=True)
+    return python_env(root, {
+        "MEDIKRISTAL_DATABASE_URL": f"sqlite+pysqlite:///{(scratch / 'isolated.db').as_posix()}",
+        "MEDIKRISTAL_BLOB_DIR": str(blobs),
+        "MEDIKRISTAL_ENV": "test",
+        "MEDIKRISTAL_ALLOW_TEST_TOKEN": "1",
+        "MEDIKRISTAL_AUTH_SECRET": "x" * 64,
+        "MEDIKRISTAL_LOCAL_EPISODE_DEMO": "0",
+        "MEDIKRISTAL_CONTRACT_DIR": str(root / "contracts"),
+        "MEDIKRISTAL_FRONTEND_DIR": str(root / "frontend"),
+        "TMPDIR": str(scratch), "TEMP": str(scratch), "TMP": str(scratch),
+    })
+
+
 def operation_map(openapi: dict) -> dict[str, tuple[str, str, dict]]:
     out = {}
     for path, methods in openapi.get("paths", {}).items():
@@ -69,7 +93,8 @@ def copy_target_to_temp(root: Path) -> tuple[tempfile.TemporaryDirectory, Path]:
     holder = tempfile.TemporaryDirectory(prefix="levelupdiag-mk-")
     dst = Path(holder.name) / "MediKristal"
     ignore = shutil.ignore_patterns(
-        ".git", ".levelupdiag", ".pytest_cache", "__pycache__", ".coverage",
+        ".git", ".local", ".levelupdiag", ".pytest_cache", "__pycache__", ".coverage",
+        ".venv", "venv",
         "*.pyc", "*.pyo", "*.egg-info", "build", "dist"
     )
     shutil.copytree(root, dst, ignore=ignore)

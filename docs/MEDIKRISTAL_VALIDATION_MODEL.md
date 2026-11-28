@@ -12,9 +12,13 @@ LevelUpDiag-MediKristal sépare cinq familles de preuve afin qu'un compteur ne m
 
 Un PASS d'une famille ne compense jamais un FAIL d'une autre. En particulier, une suite `pytest` verte ne prouve pas la fraîcheur d'un manifeste de livraison, et un validateur documentaire vert ne prouve pas le comportement runtime.
 
-## Contrats attendus pour MediKristal 0.2.0
+## Cible actuelle
 
-Le profil livré avec cette suite attend : 80 opérations API, 107 définitions de schéma, 12 exemples, 33 chapitres numérotés, 32 exigences `MK-001` à `MK-032`, 73 tests applicatifs collectés et une couverture globale documentée d'au moins 90 %. Ces valeurs sont des attentes de cette livraison cible; elles doivent être révisées explicitement lors d'une nouvelle version de MediKristal.
+Voir [le profil MediKristal 2.2](MEDIKRISTAL_2_2_PROFILE.md) pour les versions, l’isolation et les tests de bout en bout.
+
+## Contrats historiques de MediKristal 0.2.0
+
+Le profil historique attend : 80 opérations API, 107 définitions de schéma, 12 exemples, 33 chapitres numérotés, 32 exigences `MK-001` à `MK-032`, 73 tests applicatifs collectés et une couverture globale documentée d'au moins 90 %. Ces valeurs sont des attentes de cette livraison cible; elles doivent être révisées explicitement lors d'une nouvelle version de MediKristal.
 
 ## Reproductibilité
 

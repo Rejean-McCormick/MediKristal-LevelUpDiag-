@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from ._mk_common import mkcfg, operation_map, parse_project, read_json, target
+from ._mk_common import frontend_assets, mkcfg, operation_map, parse_project, read_json, target
 
 
 def run(cfg, report):
@@ -37,10 +37,14 @@ def run(cfg, report):
                evidence={"expected": schema_expected, "actual": schema_count})
 
     project = parse_project(root)
-    version_ok = api.get("info",{}).get("version") == project.get("version") == expected.get("expected_version")
+    expected_package = expected.get("expected_version")
+    expected_contract = expected.get("expected_v1_contract_version", expected_package)
+    observed_contract = api.get("info", {}).get("version")
+    version_ok = project.get("version") == expected_package and observed_contract == expected_contract
     report.add("medikristal.contracts.version_alignment", "PASS" if version_ok else "FAIL", "contracts",
-               "API and package versions are aligned." if version_ok else "API/package version mismatch.",
-               evidence={"openapi": api.get("info",{}).get("version"), "package": project.get("version"), "expected": expected.get("expected_version")})
+               "Package and v1 contract match their configured versions." if version_ok else "Package or v1 contract version differs from the profile.",
+               evidence={"openapi_v1": observed_contract, "package": project.get("version"),
+                         "expected_openapi_v1": expected_contract, "expected_package": expected_package})
 
     bad_security=[]
     for op_id, (_method, path, op) in ops.items():
@@ -86,11 +90,12 @@ def run(cfg, report):
     asset_errors=[]
     for name in ("openapi.json","domain.schema.json","traceability.json"):
         src=root/"contracts"/name; dst=root/"backend/medikristal/_assets/contracts"/name
-        if not dst.is_file() or src.read_bytes()!=dst.read_bytes(): asset_errors.append(f"contracts/{name}")
-    for name in ("index.html","app.js","styles.css"):
+        if not src.is_file() or not dst.is_file() or src.read_bytes()!=dst.read_bytes(): asset_errors.append(f"contracts/{name}")
+    web_assets = frontend_assets(expected)
+    for name in web_assets:
         src=root/"frontend"/name; dst=root/"backend/medikristal/_assets/frontend"/name
-        if not dst.is_file() or src.read_bytes()!=dst.read_bytes(): asset_errors.append(f"frontend/{name}")
+        if not src.is_file() or not dst.is_file() or src.read_bytes()!=dst.read_bytes(): asset_errors.append(f"frontend/{name}")
     report.add("medikristal.runtime_assets.parity", "FAIL" if asset_errors else "PASS", "contracts",
                "Packaged runtime source assets match repository contracts and frontend." if not asset_errors else "Runtime source assets are stale or missing.",
-               evidence=asset_errors or {"files": 6})
+               evidence=asset_errors or {"files": 3 + len(web_assets)})
     report.metrics.update({"operations":len(ops),"schemas":schema_count,"requirements":len(entries),"examples":example_count})

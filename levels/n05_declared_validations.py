@@ -1,11 +1,16 @@
 from __future__ import annotations
 import os
+import tempfile
+from contextlib import ExitStack
+
+from ._mk_common import isolated_app_env, mkcfg
 from pathlib import Path
 from levelupdiag_core.commands import normalize_command, run_command
 
 
 def run(cfg, report):
-    validators=[v for v in cfg.get("validators",[]) if v.get("enabled",True)]
+    validators = [v for v in cfg.get("validators", []) if v.get("enabled", True)
+                  and (not v.get("unified_only") or mkcfg(cfg).get("require_unified_episode"))]
     if not validators:
         report.add("validators.declared.present", "PASS", "validation", "No validators are declared; the neutral frame correctly executed no guessed target command.", recommendation="Declare real public validators only if deeper target validation is required.")
         return
@@ -31,7 +36,12 @@ def run(cfg, report):
             env = os.environ.copy()
             for key, value in (v.get("env") or {}).items():
                 env[str(key)] = str(value)
-            result=run_command(command,cwd=cwd,timeout_seconds=timeout,capture_limit_kb=limit,env=env,redact_output=cfg.get("redaction",{}).get("enabled",True))
+            with ExitStack() as stack:
+                if vid == "medikristal-pytest":
+                    scratch = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="levelupdiag-mk-tests-")))
+                    # These values take precedence over an operator's inherited runtime settings.
+                    env.update(isolated_app_env(target, scratch))
+                result=run_command(command,cwd=cwd,timeout_seconds=timeout,capture_limit_kb=limit,env=env,redact_output=cfg.get("redaction",{}).get("enabled",True))
         except (FileNotFoundError, PermissionError, OSError) as e:
             report.add(f"validator.{vid}.executable", "BLOCKED" if required else "WARN", "validation", f"Validator '{name}' could not be launched.", evidence=f"{type(e).__name__}: {e}")
             continue

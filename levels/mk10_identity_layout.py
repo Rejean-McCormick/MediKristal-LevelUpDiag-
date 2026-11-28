@@ -18,6 +18,12 @@ def run(cfg, report):
         "deploy/docker-compose.yml", "backend/Dockerfile", "manifest.json", "sbom.cdx.json",
         "validation-report.json", "APP_VALIDATION.md", "VALIDATION.md", "docs/33-acceptance.md",
     ]
+    if expected.get("require_unified_episode"):
+        required += [
+            "backend/medikristal/intake.py", "backend/medikristal/episode_tasks.py",
+            "frontend/intake.html", "frontend/intake.js", "frontend/intake-catalog.json",
+            "contracts/episode-de-soins-v2.schema.json", "tests/test_unified_episode.py",
+        ]
     missing = [p for p in required if not (root / p).is_file()]
     report.add("medikristal.layout.required_files", "FAIL" if missing else "PASS", "structure",
                "Required MediKristal delivery surfaces are present." if not missing else "Required MediKristal delivery files are missing.",

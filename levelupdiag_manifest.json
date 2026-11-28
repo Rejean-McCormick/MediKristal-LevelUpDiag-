@@ -3,7 +3,7 @@
   "standard": "LevelUpDiag",
   "standard_version": "1.1.2",
   "suite_name": "LevelUpDiag-MediKristal",
-  "suite_version": "1.1.2",
+  "suite_version": "1.2.0",
   "repository_mode": "standalone-target-diagnostics-suite",
   "control_dir_default": ".levelupdiag",
   "levels": [
@@ -117,7 +117,7 @@
       ],
       "timeout_seconds": 90,
       "parallel_safe": true,
-      "purpose": "Verify that the target is the expected MediKristal 0.2.0 repository and that required source, contract, UI, migration and test surfaces exist."
+      "purpose": "Verify the configured MediKristal package version and required source, contract, UI, migration and test surfaces."
     },
     {
       "id": "MK20",
@@ -147,6 +147,21 @@
       "timeout_seconds": 180,
       "parallel_safe": false,
       "purpose": "Boot the FastAPI application on an isolated SQLite database and verify health, readiness, OpenAPI parity, UI serving, security headers and honest capability states."
+    },
+    {
+      "id": "MK35",
+      "name": "Unified episode runtime",
+      "module": "levels.mk35_unified_episode",
+      "category": "medikristal_runtime",
+      "order": 125,
+      "required": true,
+      "depends_on": [
+        "MK10",
+        "MK20"
+      ],
+      "timeout_seconds": 180,
+      "parallel_safe": false,
+      "purpose": "Independently exercise the same synthetic episode from intake through durable task receipt, result, reassessment, decision and private dossier."
     },
     {
       "id": "MK40",
@@ -248,6 +263,7 @@
         "MK10",
         "MK20",
         "MK30",
+        "MK35",
         "MK40"
       ]
     },
@@ -264,6 +280,7 @@
         "MK10",
         "MK20",
         "MK30",
+        "MK35",
         "MK40",
         "MK50",
         "MK80"
@@ -282,6 +299,7 @@
         "MK10",
         "MK20",
         "MK30",
+        "MK35",
         "MK40",
         "MK50",
         "MK60",
@@ -302,6 +320,7 @@
         "MK10",
         "MK20",
         "MK30",
+        "MK35",
         "MK40",
         "MK50",
         "MK60",

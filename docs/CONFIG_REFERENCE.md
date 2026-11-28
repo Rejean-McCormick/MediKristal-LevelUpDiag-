@@ -14,3 +14,7 @@ The `medikristal` object pins the target profile:
 - allowed states for external capabilities that must not fabricate availability.
 
 These values are release-profile expectations, not universal LevelUpDiag constants. Update them only with an intentional MediKristal contract/version change.
+
+## 2.2 target pinning
+
+`expected_version` identifies the application package. `expected_v1_contract_version` identifies the preserved v1 OpenAPI contract and defaults to the package version if unset. `require_unified_episode` enables the 2.2 asset, layout and MK35 checks. The [2.2 profile](MEDIKRISTAL_2_2_PROFILE.md) describes the campaign behavior and the explicit legacy override.

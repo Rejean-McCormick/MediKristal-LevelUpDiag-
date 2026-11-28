@@ -1,7 +1,7 @@
 from __future__ import annotations
 import json, os, re, sys, tempfile
 from pathlib import Path
-from ._mk_common import copy_target_to_temp, mkcfg, python_env, read_json, run as run_cmd, target
+from ._mk_common import copy_target_to_temp, isolated_app_env, mkcfg, python_env, read_json, run as run_cmd, target
 
 
 def _one(pattern,text):
@@ -63,7 +63,8 @@ def run(cfg, report):
     # while writing the JSON report outside the target repository.
     with tempfile.TemporaryDirectory(prefix='levelupdiag-mk-cov-') as td:
         covjson=Path(td)/'coverage.json'
-        cenv=python_env(root,{'COVERAGE_FILE':str(Path(td)/'.coverage')})
+        cenv = isolated_app_env(root, Path(td))
+        cenv['COVERAGE_FILE'] = str(Path(td) / '.coverage')
         cov=run_cmd(root,[sys.executable,'-m','pytest','-p','pytest_cov','--cov=medikristal',f'--cov-report=json:{covjson}','-q','-p','no:cacheprovider'],cwd=root/'backend',timeout=600,env=cenv)
         if cov['exit_code']!=0 or cov['timed_out'] or not covjson.is_file():
             output=((cov.get('stdout_tail') or '')+(cov.get('stderr_tail') or '')).lower()
