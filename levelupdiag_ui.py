@@ -21,7 +21,8 @@ from run_medikristal_zip import find_target, safe_extract
 APP_TITLE = "LevelUpDiag-MediKristal"
 DEFAULT_TARGET = r"C:\mycode\Kristal\MediKristal\MediKristal"
 UNIFIED_TARGET = DEFAULT_TARGET + "-Unifie"
-CAMPAIGNS = ("baseline", "software", "delivery", "release", "deep")
+INSTALLED_TARGET = r"C:\Users\rejea\Documents\MediKristal-2.9"
+CAMPAIGNS = ("baseline", "software", "delivery", "corpus", "release", "deep")
 VERDICTS = (
     "PASS", "WARN", "FAIL", "SKIP", "BLOCKED", "PARTIAL",
     "ERROR", "INFRA_ERROR", "CONFIG_ERROR",
@@ -87,7 +88,7 @@ class LevelUpDiagUI:
         self.finished_levels = 0
         self.total_levels = 0
 
-        self.target_var = StringVar(value=UNIFIED_TARGET if is_medikristal_repo(Path(UNIFIED_TARGET)) else DEFAULT_TARGET)
+        self.target_var = StringVar(value=INSTALLED_TARGET if is_medikristal_repo(Path(INSTALLED_TARGET)) else (UNIFIED_TARGET if is_medikristal_repo(Path(UNIFIED_TARGET)) else DEFAULT_TARGET))
         self.campaign_var = StringVar(value="release")
         self.jobs_var = IntVar(value=3)
         self.fail_fast_var = BooleanVar(value=False)

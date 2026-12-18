@@ -1,7 +1,7 @@
 @echo off
 setlocal
 if "%~1"=="" (
-  echo usage: %~nx0 C:\path\to\MediKristal [baseline^|software^|delivery^|release^|deep]
+  echo usage: %~nx0 C:\path\to\MediKristal [baseline^|software^|delivery^|corpus^|release^|deep]
   exit /b 64
 )
 set CAMPAIGN=%~2

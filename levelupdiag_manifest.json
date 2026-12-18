@@ -3,7 +3,7 @@
   "standard": "LevelUpDiag",
   "standard_version": "1.1.2",
   "suite_name": "LevelUpDiag-MediKristal",
-  "suite_version": "1.2.0",
+  "suite_version": "1.3.0",
   "repository_mode": "standalone-target-diagnostics-suite",
   "control_dir_default": ".levelupdiag",
   "levels": [
@@ -178,6 +178,20 @@
       "purpose": "Run Alembic upgrade -> downgrade base -> upgrade on a disposable SQLite database and inspect critical integrity tables."
     },
     {
+      "id": "MK45",
+      "name": "Corpus bridge evidence",
+      "module": "levels.mk45_corpus_bridges",
+      "category": "medikristal_evidence",
+      "order": 135,
+      "required": true,
+      "depends_on": [
+        "MK10"
+      ],
+      "timeout_seconds": 600,
+      "parallel_safe": true,
+      "purpose": "Read only: reconcile counts and verify actual native bridge receipts, canon hashes, state snapshots and qualification reports, without executing imports."
+    },
+    {
       "id": "MK50",
       "name": "Packaging and Provenance",
       "module": "levels.mk50_packaging",
@@ -301,6 +315,7 @@
         "MK30",
         "MK35",
         "MK40",
+        "MK45",
         "MK50",
         "MK60",
         "MK70",
@@ -322,10 +337,21 @@
         "MK30",
         "MK35",
         "MK40",
+        "MK45",
         "MK50",
         "MK60",
         "MK70",
         "MK80"
+      ]
+    },
+    "corpus": {
+      "description": "Independent verification of local corpus bridge campaign records, not clinical qualification.",
+      "levels": [
+        "N00",
+        "N01",
+        "N02",
+        "MK10",
+        "MK45"
       ]
     }
   }

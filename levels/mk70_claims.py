@@ -40,6 +40,7 @@ def run(cfg, report):
     changelog=(root/'CHANGELOG.md').read_text(encoding='utf-8') if (root/'CHANGELOG.md').exists() else ''
     validation=(root/'VALIDATION.md').read_text(encoding='utf-8')
     claims=[]
+    is_current = expected.get('expected_version') == '2.9.0'
     patterns=[
         ('APP_VALIDATION tests',app,r'PASS\s*[—-]\s*(\d+)\s+tests'),
         ('IMPLEMENTATION tests',impl,r'tests applicatifs\s*:\s*\*\*(\d+)/\d+'),
@@ -47,6 +48,14 @@ def run(cfg, report):
         ('IMPLEMENTATION documentary',impl,r'contr[oô]les documentaires/contractuels[^\d]*(\d+)/\d+'),
         ('VALIDATION documentary',validation,r'R[ée]sultat\s*:\s*(\d+)\s+PASS'),
     ]
+    if is_current:
+        # The dated November APP_VALIDATION/IMPLEMENTATION baselines are historical.
+        # Current delivery evidence is the explicitly scoped 2.9 observation.
+        patterns = [x for x in patterns if x[0] == 'VALIDATION documentary']
+        proof = read_json(root/'preuves-2.9/campaign-observation.json')
+        claims.append(('2.9 campaign application tests', proof['pytest']['pass']))
+        report.add('medikristal.evidence.historical_baselines', 'WARN', 'evidence',
+                   'APP_VALIDATION and IMPLEMENTATION contain dated historical figures; use the 2.9 proof and fresh runs for current claims.')
     for label,src,pat in patterns:
         val=_one(pat,src)
         if val is not None: claims.append((label,val))
@@ -76,6 +85,8 @@ def run(cfg, report):
             api_pct=float(api_file['summary']['percent_covered']) if api_file else None
             documented=_one(r'couverture globale\s+(\d+)\s*%',app)
             documented_api=_one(r'API\s+(\d+)\s*%',app)
+            if is_current:
+                documented = documented_api = None  # historical coverage is not a current claim
             min_pct=float(expected.get('minimum_global_coverage_percent',90))
             coverage_mismatch=(documented is not None and documented!=rounded) or (documented_api is not None and api_pct is not None and documented_api!=round(api_pct))
             verdict='FAIL' if pct<min_pct or coverage_mismatch else 'PASS'

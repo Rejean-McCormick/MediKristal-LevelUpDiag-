@@ -112,6 +112,21 @@
       "mutates_target": false,
       "network": false,
       "unified_only": true
+    },
+    {
+      "id": "medikristal-studio-js",
+      "name": "Studio JavaScript syntax",
+      "command": [
+        "node",
+        "--check",
+        "frontend/studio.js"
+      ],
+      "cwd": ".",
+      "required": true,
+      "timeout_seconds": 120,
+      "mutates_target": false,
+      "network": false,
+      "studio_only": true
     }
   ],
   "security": {
@@ -128,13 +143,13 @@
   },
   "medikristal": {
     "expected_project_name": "medikristal",
-    "expected_version": "2.2.0",
+    "expected_version": "2.9.0",
     "expected_operations": 80,
     "expected_schemas": 107,
     "expected_examples": 12,
     "expected_chapters": 33,
     "expected_requirements": 32,
-    "expected_tests": 87,
+    "expected_tests": 132,
     "minimum_global_coverage_percent": 90,
     "required_external_capability_states": {
       "provider_network": [
@@ -151,6 +166,38 @@
       ]
     },
     "expected_v1_contract_version": "0.2.0",
-    "require_unified_episode": true
+    "require_unified_episode": true,
+    "expected_intake_version": "1.5.0",
+    "require_studio": true,
+    "corpus_bridge_root": ".local/corpus-bridges",
+    "expected_bridge_index_sha256": "09bebea04d8da9e192a1f03ec64da17e3a93900a557ac7ba9795330d3d9b90e0",
+    "expected_bridge_counts": {
+      "cim-11": [
+        74248,
+        73935,
+        42939
+      ],
+      "dpd": [
+        354638,
+        354638,
+        120922
+      ],
+      "hpo": [
+        307133,
+        311087,
+        33362
+      ],
+      "orphadata": [
+        8714,
+        233328,
+        13115
+      ],
+      "rxnorm": [
+        6226991,
+        553970,
+        82773
+      ]
+    },
+    "expected_episode_version": "2.5.0"
   }
 }

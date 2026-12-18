@@ -13,6 +13,9 @@ FORMAT = "levelupdiag-medikristal.manifest/1"
 EXCLUDED_NAMES = {
     "suite-manifest.json",
     "SMARTDUMP_INDEX.txt",
+    "SNAPSHOT_INDEX.txt",
+    "levelupdiag.config.local.json",
+    "ZmartZnap.pyw",
     "CODE_SNAPSHOT_MANIFEST.md",
     "SmartSnap.pyw",
     "GitSink.bat",
@@ -20,6 +23,7 @@ EXCLUDED_NAMES = {
 EXCLUDED_PARTS = {
     ".git",
     ".levelupdiag",
+    "levelupdiag_zip_runs",
     "__pycache__",
     ".pytest_cache",
     ".mypy_cache",
@@ -33,7 +37,7 @@ def _suite_version(root: Path) -> str:
     pyproject = root / "pyproject.toml"
     if pyproject.is_file():
         text = pyproject.read_text(encoding="utf-8")
-        match = re.search(r'^version\\s*=\\s*["\\\']([^"\\\']+)["\\\']', text, flags=re.MULTILINE)
+        match = re.search(r'^version\s*=\s*"([^"]+)"', text, flags=re.MULTILINE)
         if match:
             return match.group(1)
     manifest = root / "suite-manifest.json"

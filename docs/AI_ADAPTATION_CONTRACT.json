@@ -13,13 +13,14 @@
   ],
   "profile": {
     "target": "MediKristal",
-    "version": "2.2.0",
+    "version": "2.9.0",
     "campaigns": [
       "baseline",
       "software",
       "delivery",
       "release",
-      "deep"
+      "deep",
+      "corpus"
     ],
     "specific_levels": [
       "MK10",
@@ -27,6 +28,7 @@
       "MK30",
       "MK35",
       "MK40",
+      "MK45",
       "MK50",
       "MK60",
       "MK70",

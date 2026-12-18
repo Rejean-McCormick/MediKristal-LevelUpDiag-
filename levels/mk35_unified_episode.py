@@ -47,6 +47,9 @@ def run(cfg, report):
         env = isolated_app_env(root, Path(td))
         env["MEDIKRISTAL_AUTO_CREATE_SCHEMA"] = "1"
         env.pop("PYTHONOPTIMIZE", None)
+        env["LEVELUPDIAG_MK_VERSION"] = mkcfg(cfg)["expected_version"]
+        env["LEVELUPDIAG_EPISODE_VERSION"] = mkcfg(cfg).get("expected_episode_version", mkcfg(cfg)["expected_version"])
+        env["LEVELUPDIAG_INTAKE_VERSION"] = mkcfg(cfg).get("expected_intake_version", "1.2.0")
         try:
             result = run_cmd(root, [sys.executable, str(tool(cfg) / "probes/unified_episode.py"), str(root)],
                              timeout=150, env=env)

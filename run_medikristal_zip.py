@@ -33,7 +33,7 @@ def find_target(extracted: Path) -> Path:
 def main() -> int:
     parser = argparse.ArgumentParser(description='Run LevelUpDiag-MediKristal against a delivery ZIP without modifying the archive.')
     parser.add_argument('archive', type=Path)
-    parser.add_argument('campaign', nargs='?', default='release', choices=['baseline','software','delivery','release','deep'])
+    parser.add_argument('campaign', nargs='?', default='release', choices=['baseline','software','delivery','corpus','release','deep'])
     parser.add_argument('--output', type=Path, default=Path('levelupdiag_zip_runs'))
     parser.add_argument('--jobs', type=int, default=3)
     parser.add_argument('--fail-fast', action='store_true')

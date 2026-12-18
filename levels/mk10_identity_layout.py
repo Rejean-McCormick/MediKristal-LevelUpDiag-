@@ -24,6 +24,10 @@ def run(cfg, report):
             "frontend/intake.html", "frontend/intake.js", "frontend/intake-catalog.json",
             "contracts/episode-de-soins-v2.schema.json", "tests/test_unified_episode.py",
         ]
+    if expected.get("require_studio"):
+        required += ["frontend/studio.html", "frontend/studio.js", "frontend/studio.css",
+                     "scripts/bridge_medical_corpora.py", "backend/medikristal/corpus_bridges.py",
+                     "tests/test_corpus_bridges_29.py", "README_2.9.md"]
     missing = [p for p in required if not (root / p).is_file()]
     report.add("medikristal.layout.required_files", "FAIL" if missing else "PASS", "structure",
                "Required MediKristal delivery surfaces are present." if not missing else "Required MediKristal delivery files are missing.",

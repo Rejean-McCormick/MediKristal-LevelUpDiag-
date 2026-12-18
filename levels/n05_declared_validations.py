@@ -1,5 +1,6 @@
 from __future__ import annotations
 import os
+import sys
 import tempfile
 from contextlib import ExitStack
 
@@ -10,7 +11,8 @@ from levelupdiag_core.commands import normalize_command, run_command
 
 def run(cfg, report):
     validators = [v for v in cfg.get("validators", []) if v.get("enabled", True)
-                  and (not v.get("unified_only") or mkcfg(cfg).get("require_unified_episode"))]
+                  and (not v.get("unified_only") or mkcfg(cfg).get("require_unified_episode"))
+                  and (not v.get("studio_only") or mkcfg(cfg).get("require_studio"))]
     if not validators:
         report.add("validators.declared.present", "PASS", "validation", "No validators are declared; the neutral frame correctly executed no guessed target command.", recommendation="Declare real public validators only if deeper target validation is required.")
         return
@@ -31,6 +33,8 @@ def run(cfg, report):
         command=v.get("command")
         if not command:
             report.add(f"validator.{vid}.command", "CONFIG_ERROR", "validation", f"Validator '{name}' has no command."); continue
+        if isinstance(command, list) and command[0] == "python":
+            command = [sys.executable, *command[1:]]
         timeout=int(v.get("timeout_seconds",execution.get("default_timeout_seconds",120)))
         try:
             env = os.environ.copy()

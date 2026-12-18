@@ -1,3 +1,23 @@
+# Current observation — 2.9 profile (17 December 2026)
+
+Suite 1.3.0 was exercised against the extracted MediKristal 2.9 delivery ZIP. The diagnostic suite's 29 self-tests passed. The fresh application test run and independent synthetic episode passed; fresh documentary count is 289 and test collection is 132. MK45 verified the five small native fixture workspaces in the engineering environment; for the real delivery ZIP without local medical workspaces it correctly returns BLOCKED. No claim of local Windows native receipt inspection is made.
+
+| Level | Verdict | Scope |
+|---|---|---|
+| N00, N02–N06 | PASS | Diagnostic integrity, inventory, tooling, validators and hygiene |
+| N01 | WARN | Extracted source ZIP, no Git context |
+| MK10, MK20 | PASS | Identity, layout, contracts and traceability |
+| MK30, MK35, MK40 | PASS | Independent runtime, unified fictitious episode, disposable SQLite migration |
+| MK45 | BLOCKED | ZIP does not include actual local corpus workspaces |
+| MK50 | FAIL | Manifest and SBOM PASS; wheel and checksum missing; source archive originals not included |
+| MK60 | PASS | Fresh regeneration in disposable copy |
+| MK70 | FAIL | 132 tests collected; 289 controls agree; fresh code coverage 87.18% below 90% threshold (API 86.50%) |
+| MK80 | WARN | Static deployment, no live production qualification |
+
+Full release verdict: FAIL (required delivery/coverage evidence missing or insufficient). Synthetic/engineering results do not establish clinical qualification. Run the separate `corpus` campaign on the owner's installed Windows 2.9 directory to inspect the actual five bridge receipts without repeating authoring.
+
+---
+
 # Validation de LevelUpDiag-MediKristal
 
 ## Current branch 09 evidence — 2026-11-09

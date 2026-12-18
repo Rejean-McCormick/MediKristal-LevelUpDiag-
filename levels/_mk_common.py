@@ -55,6 +55,8 @@ def python_env(root: Path, extra: dict | None = None) -> dict:
 
 def frontend_assets(expected: dict) -> tuple[str, ...]:
     base = ("index.html", "app.js", "styles.css")
+    if expected.get("require_studio"):
+        base += ("studio.html", "studio.js", "studio.css")
     if not expected.get("require_unified_episode"):
         return base
     return (*base, "episode.html", "episodes.js", "episodes.css",
@@ -71,6 +73,11 @@ def isolated_app_env(root: Path, scratch: Path) -> dict:
         "MEDIKRISTAL_ALLOW_TEST_TOKEN": "1",
         "MEDIKRISTAL_AUTH_SECRET": "x" * 64,
         "MEDIKRISTAL_LOCAL_EPISODE_DEMO": "0",
+        "MEDIKRISTAL_PUBLIC_INDEX": "",
+        "MEDIKRISTAL_REFERENCE_PROJECTION": "",
+        "MEDIKRISTAL_CORPUS_BRIDGE_ROOT": "",
+        "MEDIKRISTAL_KRISTAL_WORKSPACE": "",
+        "MEDIKRISTAL_KRISTAL_RECEIPT_SHA256": "",
         "MEDIKRISTAL_CONTRACT_DIR": str(root / "contracts"),
         "MEDIKRISTAL_FRONTEND_DIR": str(root / "frontend"),
         "TMPDIR": str(scratch), "TEMP": str(scratch), "TMP": str(scratch),
@@ -98,6 +105,13 @@ def copy_target_to_temp(root: Path) -> tuple[tempfile.TemporaryDirectory, Path]:
         "*.pyc", "*.pyo", "*.egg-info", "build", "dist"
     )
     shutil.copytree(root, dst, ignore=ignore)
+    # Deliverable native proof files are source evidence, not arbitrary runtime builds.
+    for version in ("preuves-2.7", "preuves-2.8"):
+        for name in ("state-snapshot.json", "build-receipt.json"):
+            rel = Path(version) / "native-workspace-observation/build/v9" / name
+            if (root / rel).is_file():
+                (dst / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(root / rel, dst / rel)
     return holder, dst
 
 

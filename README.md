@@ -4,13 +4,13 @@
 
 # LevelUpDiag for MediKristal
 
-**Version:** `1.2.0` | **Default target:** MediKristal `2.2.0` | **Runtime dependency:** Python `3.10+` standard library | **Default mode:** read-only diagnostics.
+**Version:** `1.3.0` | **Default target:** MediKristal `2.9.0` | **Runtime dependency:** Python `3.10+` standard library | **Default mode:** read-only diagnostics.
 
 This standalone diagnostic suite orchestrates MediKristal's own validators and provides additional independent checks for contracts, runtime behavior, migrations, packaging, provenance, reproducibility and delivery claims. It does **not** certify clinical validity or regulatory readiness; the exercised medical data and pathways are synthetic engineering fixtures.
 
 ## Windows application and target selection
 
-Double-click `LevelUpDiag-MediKristal.pyw` or open `RUN_LEVELUPDIAG_UI.bat`. The GUI accepts an extracted checkout or a ZIP archive and offers `baseline`, `software`, `delivery`, `release` and `deep` campaigns, progress, findings and evidence browsing. The GUI suggests the `MediKristal-Unifie` checkout when present and otherwise uses the historical Windows location. You can choose a different checkout or the 2.2 ZIP.
+Double-click `LevelUpDiag-MediKristal.pyw` or open `RUN_LEVELUPDIAG_UI.bat`. The GUI accepts an extracted checkout or a ZIP archive and offers `baseline`, `software`, `delivery`, `corpus`, `release` and `deep` campaigns, progress, findings and evidence browsing. The GUI prefers the installed MediKristal 2.9 directory when available, then the historical locations. Select the installed directory for real corpus receipt checks.
 
 The Tkinter interface uses Python's standard library. ZIP extraction is temporary and validates traversal paths; evidence is copied to `levelupdiag_zip_runs/`.
 
@@ -21,6 +21,7 @@ python levelupdiag.py --target /path/to/MediKristal doctor
 python levelupdiag.py --target /path/to/MediKristal run baseline
 python levelupdiag.py --target /path/to/MediKristal run software
 python levelupdiag.py --target /path/to/MediKristal run delivery
+python levelupdiag.py --target /path/to/MediKristal run corpus
 python levelupdiag.py --target /path/to/MediKristal run release
 python run_medikristal_zip.py /path/to/MediKristal.zip release
 ```
@@ -31,7 +32,11 @@ Reports are stored in `.levelupdiag/runs/<run-id>/` for checkouts or under `leve
 
 The earlier source/diagnostic pair passed the source-manifest and lock/SBOM checks, and 22 diagnostic self-tests pass. MediKristal synthetic tests pass (73/73), while its measured 87.24% global coverage is **below** the configured 90% release threshold. The supplied source snapshot has no wheel/signature receipt, so the full delivery/release gate is **not qualified**. See [the dated engineering report](SUITE_VALIDATION.md).
 
-## MediKristal 2.2 profile
+## MediKristal 2.9 profile
+
+[Read the current 2.9 profile](docs/MEDIKRISTAL_2_9_PROFILE.md). The new `corpus` campaign verifies local receipt and digest consistency using MK45; release/deep also include it. It does not rerun imports.
+
+## Historical MediKristal 2.2 profile
 
 [Read the 2.2 profile](docs/MEDIKRISTAL_2_2_PROFILE.md) for the versions, isolation and expected evidence. Run **software** on the 2.2 ZIP or extracted directory to include **MK35**, the independent unified episode exercise. Install the target’s locked runtime and test dependencies in the interpreter launching the suite.
 
@@ -42,10 +47,11 @@ The earlier source/diagnostic pair passed the source-manifest and lock/SBOM chec
 | `baseline` | Diagnostic integrity, repo/contract identity and hygiene |
 | `software` | Application tests, JavaScript syntax, FastAPI smoke, unified synthetic episode, migrations |
 | `delivery` | Manifest, wheel, SBOM, provenance and deployment structure |
-| `release` | Regeneration in an isolated copy and current delivery-claims coherence |
+| `corpus` | Local corpus bridge receipt and digest verification (MK45) |
+| `release` | Corpus receipts, regeneration in an isolated copy and current delivery-claims coherence |
 | `deep` | Alias for `release` |
 
-Dedicated MediKristal levels cover: identity/layout (MK10), contracts/traceability (MK20), API smoke (MK30), unified episode (MK35), migration cycles (MK40), packaging/provenance (MK50), regeneration (MK60), delivery claims (MK70) and static deployment configuration (MK80).
+Dedicated MediKristal levels cover: identity/layout (MK10), contracts/traceability (MK20), API smoke (MK30), unified episode (MK35), migration cycles (MK40), corpus bridge evidence (MK45), packaging/provenance (MK50), regeneration (MK60), delivery claims (MK70) and static deployment configuration (MK80).
 
 ## Final-system interoperability
 

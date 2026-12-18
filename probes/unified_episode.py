@@ -1,4 +1,4 @@
-"""Independent, local TestClient exercise of the MediKristal 2.2 episode."""
+"""Independent, local TestClient exercise of the MediKristal unified episode."""
 from __future__ import annotations
 
 import json
@@ -9,7 +9,8 @@ from uuid import uuid4
 
 
 INTAKES = "/api/v2/intake/episodes"
-ANSWERS = (("alarm", "absent"), ("discomfort", "present"), ("itch", "absent"))
+LEGACY_ANSWERS = (("alarm", "absent"), ("discomfort", "present"), ("itch", "absent"))
+ANSWERS = (("alarm", "absent"), ("belly_cue", "present"), ("belly_repeat", "absent"), ("cough_cue", "absent"))
 
 
 def exercise(client, drain, validate):
@@ -36,13 +37,16 @@ def exercise(client, drain, validate):
     get("/episodes.js")
     catalog = get("/api/v2/intake/catalog").json()
     families, motifs = catalog["families"], catalog["motifs"]
-    assert len(families) == 20 and len(motifs) == 146, "catalog inventory differs from 2.2"
+    assert len(families) == 20 and len(motifs) == 146, "catalog inventory differs from pinned profile"
     assert {item for group in families for item in group["motifs"]} == set(motifs), "motif reachability differs"
     completed.append("normal_entry_and_catalog")
 
     v2 = get("/api/v2/openapi.json").json()
     intake_contract = get("/api/v2/intake/openapi.json").json()
-    assert v2["info"]["version"] == "2.2.0" and intake_contract["info"]["version"] == "1.2.0"
+    expected = os.environ.get("LEVELUPDIAG_MK_VERSION", "2.9.0")
+    intake_version = os.environ.get("LEVELUPDIAG_INTAKE_VERSION", "1.5.0")
+    episode_version = os.environ.get("LEVELUPDIAG_EPISODE_VERSION", "2.5.0")
+    assert v2["info"]["version"] == episode_version and intake_contract["info"]["version"] == intake_version
     assert "/api/v2/episodes/{episode_id}/orders/{order_id}/task-completed" in v2["paths"]
     assert "/api/v2/intake/episodes/{identifier}/casefile" in intake_contract["paths"]
     completed.append("v2_contract_separate_from_v1")
@@ -55,7 +59,7 @@ def exercise(client, drain, validate):
     start = write(intake + "/simulate", draft["revision"])
     assert start["id"] == draft["id"] and start["revision"] > draft["revision"]
     state = get(workflow).json()
-    for code, value in ANSWERS:
+    for code, value in (LEGACY_ANSWERS if expected == "2.2.0" else ANSWERS):
         assert state["assessment"]["observation"] == code
         state = write(workflow + "/observations", state["revision"], {"values": {code: value}})
     assert state["assessment"]["phase"] == "investigate"

@@ -12,8 +12,7 @@ def verify_delivery_manifest(root: Path, manifest: dict, expected_version: str) 
     """
     excluded_dirs = {'.git', '.levelupdiag', '.pytest_cache', '__pycache__',
                      '.venv', 'venv', 'dist', 'build', 'levelupdiag_zip_runs'}
-    if expected_version == "2.2.0":
-        excluded_dirs.add(".local")
+    excluded_dirs.update({".local", "pytest-of-agent"})
     excluded_files = {'manifest.json', '.coverage', 'SMARTDUMP_INDEX.txt',
                       'Launch_MULTiSmartDump.lnk'}
     excluded_suffixes = {'.pyc', '.pyo', '.zip', '.whl'}
@@ -22,6 +21,11 @@ def verify_delivery_manifest(root: Path, manifest: dict, expected_version: str) 
         if not path.is_file():
             continue
         rel = path.relative_to(root)
+        if (len(rel.parts)==5 and rel.parts[0] in {"preuves-2.7","preuves-2.8"}
+                and rel.parts[1:4]==("native-workspace-observation","build","v9")
+                and rel.name in {"state-snapshot.json","build-receipt.json"}):
+            expected.add(rel.as_posix())
+            continue
         if any(part in excluded_dirs or part.endswith('.egg-info') for part in rel.parts[:-1]):
             continue
         if rel.name in excluded_files or rel.suffix in excluded_suffixes:

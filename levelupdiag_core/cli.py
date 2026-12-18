@@ -20,7 +20,7 @@ def parser():
     sub.add_parser("list", help="List levels and campaigns")
     sub.add_parser("show-config", help="Print effective configuration")
     r = sub.add_parser("run", help="Run a campaign or level")
-    r.add_argument("selection", nargs="?", default="standard")
+    r.add_argument("selection", nargs="?", default="software")
     r.add_argument("--jobs", type=int, help="Maximum parallel level workers")
     r.add_argument("--fail-fast", action="store_true")
     v = sub.add_parser("verify-run", help="Verify a campaign summary structure")
